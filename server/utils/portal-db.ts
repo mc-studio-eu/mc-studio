@@ -6,6 +6,7 @@ import { portalRoadmapMigration, portalSchema } from './portal-schema.ts'
 import { portalOperationsSchema } from './portal-operations-schema.ts'
 import { portalStudioSchema } from './portal-studio-schema.ts'
 import { portalCommercialSchema } from './portal-commercial-schema.ts'
+import { portalProposalSchema } from './portal-proposal-schema.ts'
 import { portalContactIntakeSchema } from './portal-contact-intake-schema.ts'
 
 const transactionContext = new AsyncLocalStorage<PoolClient>()
@@ -42,6 +43,7 @@ async function connect(): Promise<PortalDatabase> {
    await client.query(portalStudioSchema)
    await client.query(portalCommercialSchema)
    await client.query(portalContactIntakeSchema)
+   await client.query(portalProposalSchema)
    await client.query("UPDATE resources SET kind='file' WHERE kind='document'")
    await client.query("UPDATE resources SET archived=1,updated_at=CURRENT_TIMESTAMP WHERE id IN ('mc-wiki-welcome','mc-wiki-feedback','mc-wiki-files') AND archived=0")
    await client.query("UPDATE resources SET url='https://mc-studio.notion.site/Client-Documentation-3b7bde6abe06805fb2c1c15e50d14a0a?pvs=74',updated_at=CURRENT_TIMESTAMP WHERE id='mc-wiki-client-documentation' AND url<>'https://mc-studio.notion.site/Client-Documentation-3b7bde6abe06805fb2c1c15e50d14a0a?pvs=74'")
@@ -92,6 +94,7 @@ async function connect(): Promise<PortalDatabase> {
   sqlite.exec(portalStudioSchema)
   sqlite.exec(portalCommercialSchema)
   sqlite.exec(portalContactIntakeSchema)
+  sqlite.exec(portalProposalSchema)
   sqlite.exec('COMMIT')
  }
  catch (error) { sqlite.exec('ROLLBACK'); sqlite.close(); throw error }

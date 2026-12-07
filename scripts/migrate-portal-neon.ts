@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { portalDb } from '../server/utils/portal-db.ts'
 import { portalRoadmapMigration } from '../server/utils/portal-schema.ts'
+import { portalProposalLegacyMigration } from '../server/utils/portal-proposal-schema.ts'
 try { process.loadEnvFile('.env') } catch {}
 if (!process.env.DATABASE_URL && !process.env.NUXT_DATABASE_URL) throw new Error('Ajoutez DATABASE_URL dans .env avant la migration.')
 const sourcePath=resolve(process.env.NUXT_PORTAL_DB_PATH || '.data/portal/portal.sqlite')
@@ -22,8 +23,9 @@ try {
     'portal_crm_contacts','portal_crm_opportunities','portal_crm_opportunity_history','portal_crm_calls',
     'portal_crm_documents','portal_crm_document_versions','portal_crm_signatures',
     'portal_finance_invoices','portal_finance_installments','portal_finance_entries','portal_finance_budgets','portal_finance_costs','portal_finance_time_sessions',
-    'portal_contact_submissions']
+    'portal_contact_submissions','portal_project_proposals','portal_proposal_documents','portal_proposal_withdrawals','portal_proposal_links']
    const keys: Record<string, string[]> = {
+    portal_project_proposals: ['project_id'], portal_proposal_withdrawals: ['document_id'], portal_proposal_links: ['document_id'],
     sessions: ['token_hash'], portal_password_resets: ['token_hash'], portal_settings: ['key'],
     project_reviews: ['project_id'], portal_project_prompts: ['project_id'], portal_project_deciders: ['project_id'],
     portal_satisfaction_surveys: ['project_id'], portal_roadmap_migrations: ['project_id'],
@@ -90,6 +92,7 @@ try {
      console.log(`${table}: ${rows.length} enregistrements vérifiés ou migrés.`)
     }
     await db.prepare(portalRoadmapMigration).run()
+    await db.prepare(portalProposalLegacyMigration).run()
    })
    console.log('Migration validée. Copie locale et sauvegarde conservées.')
   }finally{source.close()}

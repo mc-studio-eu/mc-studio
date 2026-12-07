@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { resourceLabels,resourceIcons,money,portalDate,type PortalMember,type PortalTodo,type ResourceKind,type PortalResource } from '~/types/portal'
-type View='home'|'requests'|'roadmap'|'assets'|'satisfaction'|'account'|'notifications'|ResourceKind
+type View='proposal'|'home'|'requests'|'roadmap'|'assets'|'satisfaction'|'account'|'notifications'|ResourceKind
 const route=useRoute(), router=useRouter()
 const localePath=useLocalePath()
 const requestedProjectId=computed(()=>typeof route.query.projectId==='string'?route.query.projectId:undefined)
 const view=computed<View>(()=>{
  const tab=route.query.tab
  if (tab==='project' || tab==='milestones') return 'roadmap'
- return typeof tab==='string' && ['home','requests','roadmap','assets','satisfaction','account','notifications',...Object.keys(resourceLabels)].includes(tab)?tab as View:'home'
+ return typeof tab==='string' && ['proposal','home','requests','roadmap','assets','satisfaction','account','notifications',...Object.keys(resourceLabels)].includes(tab)?tab as View:'home'
 })
 const navigate=(tab:View,itemId?:string)=>{
  if(tab===view.value && itemId===(tab==='requests'?requestItem.value:roadmapItem.value))return
@@ -27,10 +27,10 @@ const overviewTab=ref<'resources'|'activity'>('resources')
 const resourceSearch=ref(''), resourceFilter=ref('all'), resourceSort=ref('recent')
 const statusLabels:Record<string,string>={available:'Disponible',due:'À régler',paid:'Réglé',cancelled:'Annulé',pending:'À valider',approved:'Validée',changes:'À modifier'}
 const visibleResources=computed(()=>resources.value.filter(r=>(resourceFilter.value==='all'||r.kind===resourceFilter.value)&&(r.title+' '+r.description).toLowerCase().includes(resourceSearch.value.toLowerCase())).slice().sort((a,b)=>resourceSort.value==='name'?a.title.localeCompare(b.title,'fr'):b.createdAt.localeCompare(a.createdAt)))
-const navigation=[{id:'home' as View,label:'Vue d’ensemble',icon:'i-tabler-home'},{id:'requests' as View,label:'Demandes',icon:'i-tabler-messages'},{id:'roadmap' as View,label:'Roadmap',icon:'i-tabler-route'},{id:'assets' as View,label:'Assets',icon:'i-tabler-photo'},...Object.entries(resourceLabels).map(([id,label])=>({id:id as View,label,icon:resourceIcons[id as ResourceKind]})),{id:'satisfaction' as View,label:'Satisfaction',icon:'i-tabler-heart-handshake'},{id:'notifications' as View,label:'Notifications',icon:'i-tabler-bell'},{id:'account' as View,label:'Mon compte',icon:'i-tabler-user-circle'}]
+const navigation=[{id:'home' as View,label:'Vue d’ensemble',icon:'i-tabler-home'},{id:'requests' as View,label:'Demandes',icon:'i-tabler-messages'},{id:'roadmap' as View,label:'Roadmap',icon:'i-tabler-route'},{id:'assets' as View,label:'Assets',icon:'i-tabler-photo'},{id:'proposal' as View,label:'Propal / Annexe',icon:'i-tabler-file-description'},...Object.entries(resourceLabels).map(([id,label])=>({id:id as View,label,icon:resourceIcons[id as ResourceKind]})),{id:'satisfaction' as View,label:'Satisfaction',icon:'i-tabler-heart-handshake'},{id:'notifications' as View,label:'Notifications',icon:'i-tabler-bell'},{id:'account' as View,label:'Mon compte',icon:'i-tabler-user-circle'}]
 const navigationGroups=[
  {id:'project',label:'Projet',icon:'i-tabler-layout-board',views:['roadmap','payment','analytics','satisfaction']},
- {id:'resources',label:'Ressources',icon:'i-tabler-folders',views:['assets','file','mockup','link','wiki']},
+ {id:'resources',label:'Ressources',icon:'i-tabler-folders',views:['assets','file','mockup','proposal','link','wiki']},
  {id:'personal',label:'Mon espace',icon:'i-tabler-user-circle',views:['notifications','account']},
 ].map(group=>({...group,items:group.views.map(id=>navigation.find(item=>item.id===id)!)}))
 const expandedGroup=ref<string|null>(null)
@@ -132,6 +132,7 @@ onMounted(async()=>{
     <PortalRoadmap v-else-if="view==='roadmap'" :key="`${project.id}:${roadmapItem || ''}`" :project-id="project.id" :item-id="roadmapItem" @changed="updateRoadmap" @resource="navigate"/>
     <PortalAssets v-else-if="view==='assets'" :project-id="project.id" />
     <PortalSatisfaction v-else-if="view==='satisfaction'" :key="project.id" :project-id="project.id" @changed="refresh"/>
+     <PortalProposal v-else-if="view==='proposal'" :key="project.id" :project-id="project.id"/>
      <PortalResources v-else :key="project.id" :project-id="project.id" :kind="view as ResourceKind" :can-contribute="permissions.canContribute" :can-review="permissions.canReview" :members="members" @changed="refresh"/>
     </template>
    </div>

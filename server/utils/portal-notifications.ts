@@ -1,14 +1,17 @@
+import { portalOrigin } from './portal-origin'
 import { createHash, randomUUID } from 'node:crypto'
 import type { PortalUser } from './portal-auth'
 import { portalDb, type PortalDatabase } from './portal-db'
 import { lockProject, projectTodos } from './portal-workflow'
 
 export function portalBaseUrl(event:any) {
- const configured=String(useRuntimeConfig(event).public.siteUrl||'')
+ const configured=String(useRuntimeConfig(event).public.siteUrl || (process.env.VERCEL_ENV === 'production' ? 'https://app.mc-studio.eu' : ''))
  if(process.env.NODE_ENV==='production' && !configured)throw createError({statusCode:503,statusMessage:'URL du portail non configurée.'})
- const url=new URL(configured||getRequestURL(event).origin)
+ let url: URL
+ try { url = new URL(configured || getRequestURL(event).origin) }
+ catch { throw createError({ statusCode: 503, statusMessage: 'URL du portail invalide.' }) }
  if(process.env.NODE_ENV==='production' && url.protocol!=='https:')throw createError({statusCode:503,statusMessage:'URL HTTPS requise.'})
- return url.origin
+ return portalOrigin(url)
 }
 const portalEmailSender = (event:any) => String(useRuntimeConfig(event).contactFrom || 'MC Studio <contact@mc-studio.eu>')
 export async function sendPortalEmail(event:any,to:string,subject:string,text:string,idempotencyKey?:string,timeout=10_000) {
