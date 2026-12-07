@@ -20,7 +20,7 @@ useHead(() => ({
 <template>
  <main class="public-proposal">
   <template v-if="data && urls && !error">
-   <header>
+   <header :class="{ 'centered-title': data.title === 'Proposition Commerciale : Maatch' }">
     <div class="public-proposal-heading">
      <PortalBrand />
      <h1>{{ data.title }}</h1>
@@ -50,5 +50,21 @@ useHead(() => ({
 .public-proposal-heading :deep(.portal-brand img) { width: 112px; }
 @media (max-width: 680px) {
  .public-proposal-heading { flex-direction: column; align-items: flex-start; }
+}
+.public-proposal header.centered-title {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) fit-content(52%) minmax(0, 1fr);
+ grid-template-areas: "brand title action";
+ align-items: center;
+}
+.centered-title .public-proposal-heading { display: contents; }
+.centered-title .portal-brand { grid-area: brand; justify-self: start; }
+.centered-title h1 { grid-area: title; text-align: center; }
+.centered-title .figma-link { grid-area: action; justify-self: end; }
+@media (max-width: 760px) {
+ .public-proposal header.centered-title {
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "brand action" "title title";
+ }
 }
 </style>
