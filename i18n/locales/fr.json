@@ -395,6 +395,10 @@
           "Branding"
         ]
       },
+      "abri_toi": {
+        "description": "Un catalogue d’abris d’ombrage pour aider les collectivités à comparer les modèles et à préparer leur projet.",
+        "tags": ["Site catalogue", "Design", "Sanity"]
+      },
       "souji_nova": {
         "description": "Souji Nova est une société de nettoyage pour particuliers et professionnels.\nLanding page sur-mesure : design rassurant, offre claire, parcours optimisé pour générer plus de demandes.",
         "tags": [
@@ -491,7 +495,7 @@
     "items": {
       "maison_awl": {
         "content": "J'ai travailler avec MC STUDIO pour le dev d'une plateforme je suis très satisfait du travail je recommande.",
-        "role": "Avis Google · 5/5"
+        "role": "Cofondateur de Maison AWL"
       },
       "shika_consulting": {
         "content": "Très content de mon site internet réalisé avec MC STUDIO !\nJe recommande à 200%!",
@@ -822,8 +826,8 @@
     }
   },
   "meta": {
-    "title": "MC Studio - Le Studio de Design & Développement",
-    "description": "Design & Développement pour lancer vite, et bien. Branding, landing page et apps : nous vous accompagnons du concept au lancement."
+    "title": "MC Studio — Applications sur mesure",
+    "description": "MC Studio, le studio logiciel fondé par Mohamed Chettah. Stratégie, design produit et développement d’applications métier, de SaaS et de solutions IA."
   },
   "globalHome": {
     "seo": {

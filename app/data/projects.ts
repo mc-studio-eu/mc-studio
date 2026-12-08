@@ -227,6 +227,18 @@ export const projects: Project[] = [
     },
   },
   {
+    slug: 'abri-toi',
+    i18nKey: 'abri_toi',
+    title: 'Abri Toi',
+    categories: ['landing-page'],
+    image: '/img/studio/abri-toi-1280.webp',
+    externalLink: 'https://abritoi.com/',
+    screenshots: {
+      desktop: ['/img/project/abri-toi/catalogue.webp', '/img/project/abri-toi-articles.png'],
+      mobile: [],
+    },
+  },
+  {
     slug: 'fontaines-vtc',
     i18nKey: 'fontaines_vtc',
     title: 'Fontaines VTC',

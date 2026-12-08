@@ -135,6 +135,7 @@ const moreProjects = computed(() => {
   return others
 })
 
+useHead(() => ({ htmlAttrs: { lang: currentLocale.value } }))
 useSeoMeta({
   title: () => `${localizedProject.value.title} | MC Studio`,
   description: () => caseStudy.value.headline,
@@ -187,6 +188,7 @@ useSeoMeta({
               </NuxtLink>
 
               <a
+                v-if="localizedProject.slug !== 'crm-ra-energy'"
                 ref="visitWebsiteButton"
                 :href="localizedProject.externalLink"
                 target="_blank"

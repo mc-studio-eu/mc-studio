@@ -6,11 +6,11 @@ const { t } = useI18n()
 <template>
   <footer id="footer" class="overflow-hidden bg-[#111111] text-white">
     <div class="px-[clamp(20px,2.05vw,42px)]">
-      
+
       <!-- Main Footer Content -->
       <div class="py-16 md:py-20">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8">
-          
+
           <!-- Brand Column -->
           <div class="md:col-span-5">
             <div class="flex items-center mb-6">

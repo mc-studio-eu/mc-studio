@@ -394,6 +394,10 @@
           "Copywriting"
         ]
       },
+      "abri_toi": {
+        "description": "A shade shelter catalogue that helps local authorities compare models and plan their projects.",
+        "tags": ["Catalogue website", "Design", "Sanity"]
+      },
       "souji_nova": {
         "description": "Souji Nova is a cleaning company for individuals and professionals.\nCustom landing page: reassuring design, clear offer, optimized path to generate more requests.",
         "tags": [
@@ -491,7 +495,7 @@
     "items": {
       "maison_awl": {
         "content": "I worked with MC STUDIO on developing a platform. I am very satisfied with the work and recommend them.",
-        "role": "Google review · 5/5"
+        "role": "Co-founder of Maison AWL"
       },
       "shika_consulting": {
         "content": "Very happy with my website created by MC STUDIO!\nI recommend them 200%!",
@@ -822,8 +826,8 @@
     }
   },
   "meta": {
-    "title": "MC Studio - The Design & Development Studio",
-    "description": "Design & Development to launch fast and right. Branding, landing page and apps: we support entrepreneurs and companies from concept to launch."
+    "title": "MC Studio — Custom software, SaaS & AI",
+    "description": "MC Studio, the software studio founded by Mohamed Chettah. Product strategy, design and engineering for custom business applications, SaaS and AI."
   },
   "globalHome": {
     "seo": {

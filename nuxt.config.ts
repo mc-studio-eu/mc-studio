@@ -4,7 +4,7 @@ import { cities } from './app/data/cities'
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  modules: ['@nuxt/ui', '@nuxt/image', '@nuxtjs/i18n', 'nuxt-simple-sitemap'],
+  modules: ['@nuxt/ui', '@nuxt/image', '@nuxtjs/i18n'],
   nitro: {
     prerender: {
       routes: cities.flatMap(({ slug }) => [`/${slug}`, `/en/${slug}`])
@@ -32,16 +32,16 @@ export default defineNuxtConfig({
     head: {
       charset: 'utf-8',
       viewport: 'width=device-width, initial-scale=1',
-      title: "MC Studio | Agence de développement d'apps pour créateurs",
+      title: "MC Studio | Applications sur mesure",
       htmlAttrs: {
         lang: 'fr'
       },
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: "L'agence qui développe les apps des créateurs de contenu. Design, développement web & mobile sur mesure." },
+        { name: 'description', content: "Applications sur mesure pour les entreprises et les fondateurs. MC Studio conçoit et développe votre outil métier ou votre plateforme client." },
         { name: 'format-detection', content: 'telephone=no' },
-        { property: 'og:title', content: "MC Studio | Agence de développement d'apps pour créateurs" },
+        { property: 'og:title', content: "MC Studio | Applications sur mesure" },
         { property: 'og:type', content: 'website' },
         { property: 'og:url', content: 'https://www.mc-studio.eu' },
         { property: 'og:image', content: 'https://www.mc-studio.eu/hero.png' },
