@@ -395,6 +395,10 @@
           "Branding"
         ]
       },
+      "abri_toi": {
+        "description": "Un catalogue d’abris d’ombrage pour aider les collectivités à comparer les modèles et à préparer leur projet.",
+        "tags": ["Site catalogue", "Design", "Sanity"]
+      },
       "souji_nova": {
         "description": "Souji Nova est une société de nettoyage pour particuliers et professionnels.\nLanding page sur-mesure : design rassurant, offre claire, parcours optimisé pour générer plus de demandes.",
         "tags": [

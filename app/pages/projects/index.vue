@@ -1,135 +1,209 @@
 <script setup lang="ts">
-import { projects } from '~/data/projects'
-import { findCaseStudyBySlug } from '~/data/caseStudies'
-import { useStudioSeo } from '~/composables/useStudioSeo'
-import '~/assets/css/studio-pages.css'
+import { findProjectBySlug } from '~/data/projects'
 
-const localePath = useLocalePath()
-const products = ['personal', 'arises']
-const priority = ['crm-ra-energy', 'maison-awl']
-const groups = [
-  {
-    title: 'Applications clients',
-    items: [
-      ...priority.map((slug) => projects.find((p) => p.slug === slug)!),
-    ],
+const { locale } = useI18n()
+const lang = computed(() => locale.value === 'en' ? 'en' : 'fr')
+
+const pageCopy = {
+  fr: {
+    title: 'Nos réalisations',
+    intro: 'Applications métier, plateformes et sites web conçus par MC Studio.',
+    open: 'Voir le projet',
   },
-  {
-    title: 'Produits du studio',
-    items: projects.filter((p) => products.includes(p.slug)),
+  en: {
+    title: 'Selected work',
+    intro: 'Business applications, platforms and websites built by MC Studio.',
+    open: 'View project',
   },
-  {
-    title: 'Autres réalisations',
-    items: projects.filter((p) => !priority.includes(p.slug) && !products.includes(p.slug)),
-  },
-]
-const covers: Record<string, string> = {
-  'crm-ra-energy': '/img/studio/crm-ra-1280.webp',
-  'maison-awl': '/img/studio/maison-awl-1280.webp',
-  personal: '/img/studio/personal-1280.webp',
 }
-useStudioSeo(
-  'Réalisations & produits | MC Studio',
-  'Explorez les missions clients et les produits du studio, du CRM de R&A Energy à la marketplace Maison AWL et au SaaS IA Personal.',
-)
+const copy = computed(() => pageCopy[lang.value])
+
+const galleryProjects = [
+  {
+    title: 'CRM R&A Energy', slug: 'crm-ra-energy', cover: 'crm-ra', width: 1254,
+    caption: { fr: 'Un CRM pour organiser la prospection et vérifier les rendez-vous.', en: 'A CRM for prospecting and checking sales appointments.' },
+  },
+  {
+    title: 'Shika Consulting', slug: 'shika-consulting', cover: 'shika-consulting', width: 1280,
+    caption: { fr: 'Le site d’un cabinet comptable dédié aux associations.', en: 'A website for an accounting firm serving nonprofits.' },
+  },
+  {
+    title: 'Maison AWL', slug: 'maison-awl', cover: 'maison-awl', width: 1280,
+    caption: { fr: 'Une marketplace pour réserver une prestation de home organising.', en: 'A marketplace for booking home organising services.' },
+  },
+  {
+    title: 'Souji Nova', slug: 'souji-nova', cover: 'souji-nova', width: 1280,
+    caption: { fr: 'Un site de nettoyage avec demande de devis pour particuliers et entreprises.', en: 'A cleaning services website with quote requests for households and businesses.' },
+  },
+  {
+    title: 'Abri Toi', slug: 'abri-toi', cover: 'abri-toi', width: 1280,
+    caption: { fr: 'Un catalogue d’abris d’ombrage pour les collectivités.', en: 'A shade shelter catalogue for local authorities.' },
+  },
+  {
+    title: 'Sotraya', slug: 'sotraya', cover: 'sotraya', width: 1280,
+    caption: { fr: 'Un site pour découvrir comment automatiser les tâches répétitives en entreprise.', en: 'A website showing how businesses can automate repetitive tasks.' },
+  },
+  {
+    title: 'R&A Energy', slug: 'ra-energy', cover: 'ra-energy', width: 1280,
+    caption: { fr: 'Le site vitrine d’un courtier en énergie pour les professionnels.', en: 'The website of an energy broker for businesses.' },
+  },
+  {
+    title: 'Personal', slug: 'personal', cover: 'personal', width: 1280,
+    caption: { fr: 'Un outil IA pour aider les créateurs à préparer leurs publications.', en: 'An AI tool that helps creators draft their posts.' },
+  },
+].map(project => ({ ...project, href: findProjectBySlug(project.slug)!.externalLink }))
+
+useHead(() => ({ htmlAttrs: { lang: lang.value } }))
+useSeoMeta({
+  title: () => `${copy.value.title} | MC Studio`,
+  description: () => copy.value.intro,
+  ogTitle: () => `${copy.value.title} | MC Studio`,
+  ogDescription: () => copy.value.intro,
+})
 </script>
+
 <template>
-  <div class="studio-page studio-work-index">
-    <StudioNavbar />
-    <main class="studio-page__wrap">
-      <header class="studio-page__hero">
-        <h1>Des applications<br />sur le terrain.</h1>
-        <p class="studio-page__lead">
-          Découvrez comment un besoin se traduit en logiciel, depuis la
-          vérification d’un rendez-vous commercial jusqu’au paiement d’une
-          prestation.
-        </p>
+  <div class="projects-page">
+    <StudioNavbar tone="dark" />
+
+    <main class="portfolio">
+      <header class="portfolio-intro">
+        <h1>{{ copy.title }}<span aria-hidden="true">.</span></h1>
+        <p>{{ copy.intro }}</p>
       </header>
-      <section
-        v-for="(group, index) in groups"
-        :key="group.title"
-        class="studio-page__section"
-        :class="{ 'studio-work-index__lead': index === 0 }"
-      >
-        <h2>{{ group.title }}</h2>
-        <div class="work-grid">
-          <NuxtLink
-            v-for="project in group.items"
-            :key="project.slug"
-            class="work-entry"
-            :to="localePath('/projects/' + project.slug)"
+
+      <ul class="project-grid">
+        <li v-for="(project, index) in galleryProjects" :key="project.slug">
+          <a
+            class="project-link"
+            :href="project.href"
+            :aria-labelledby="'title-' + project.slug"
           >
-            <div class="work-image">
+            <div class="project-preview">
               <img
-                :src="covers[project.slug] || project.image"
+                :src="`/img/studio/${project.cover}-1280.webp`"
+                :srcset="`/img/studio/${project.cover}-640.webp 640w, /img/studio/${project.cover}-1280.webp ${project.width}w`"
+                sizes="(max-width: 700px) calc(100vw - 36px), (max-width: 1640px) 47vw, 770px"
                 alt=""
-                width="960"
-                height="600"
-                loading="lazy"
+                :loading="index < 2 ? 'eager' : 'lazy'"
+                decoding="async"
               />
+              <span class="project-overlay" aria-hidden="true">{{ copy.open }} <span>↗</span></span>
             </div>
-            <h3>{{ project.title }} <span aria-hidden="true">↗</span></h3>
-            <p>{{ findCaseStudyBySlug(project.slug)?.fr.headline }}</p>
-          </NuxtLink>
-        </div>
-      </section>
-      <section class="studio-page__closing">
-        <h2>Quel outil vous manque aujourd’hui ?</h2>
-        <NuxtLink class="studio-page__button" :to="localePath('/contact')"
-          >Parlons de votre projet ↗</NuxtLink
-        >
-      </section>
+            <div class="project-caption">
+              <h2 :id="'title-' + project.slug">{{ project.title }}</h2>
+              <span class="project-arrow" aria-hidden="true">↗</span>
+              <p>{{ project.caption[lang] }}</p>
+            </div>
+          </a>
+        </li>
+      </ul>
     </main>
+
     <FooterSection />
   </div>
 </template>
+
 <style scoped>
-.studio-work-index .studio-page__section > h2 {
-  margin-bottom: 30px;
-  font-family: 'Host Grotesk', sans-serif;
-  font-size: clamp(1.65rem, 2.8vw, 2.9rem);
-  font-weight: 460;
-  letter-spacing: -.055em;
+.projects-page {
+  min-height: 100vh;
+  background: #0f0f0f;
+  color: #fafafa;
+  font-family: 'Host Grotesk', Inter, sans-serif;
 }
-.work-grid {
+.portfolio {
+  width: min(1560px, calc(100% - clamp(36px, 5.4vw, 88px)));
+  margin-inline: auto;
+  padding-bottom: clamp(72px, 8vw, 128px);
+}
+.portfolio-intro {
+  position: relative;
+  padding: clamp(44px, 6vw, 94px) 0 clamp(44px, 5vw, 80px);
+  border-bottom: 1px solid #ffffff29;
+  text-align: center;
+}
+.portfolio-intro::before,
+.portfolio-intro::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  width: 1px;
+  height: 7px;
+  background: #777;
+}
+.portfolio-intro::before { left: 0; }
+.portfolio-intro::after { right: 0; }
+.portfolio-intro h1 {
+  margin: 0;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: #fafafa;
+  font-family: inherit;
+  font-size: clamp(2.8rem, 5.4vw, 5.6rem);
+  font-weight: 500;
+  letter-spacing: -.065em;
+  line-height: 1;
+}
+.portfolio-intro h1 span { color: #f0bf6c; }
+.portfolio-intro p {
+  max-width: 48ch;
+  margin: 16px auto 0;
+  color: #aeaeae;
+  font: 400 clamp(.95rem, 1.2vw, 1.125rem)/1.5 Inter, sans-serif;
+  text-wrap: balance;
+}
+.project-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(29px, 4.8vw, 68px) clamp(18px, 4vw, 58px);
+  gap: clamp(28px, 2.6vw, 44px) clamp(16px, 1.5vw, 24px);
+  margin: 0;
+  padding: clamp(22px, 2.7vw, 42px) 0 0;
+  list-style: none;
 }
-.studio-work-index__lead .work-grid {
-  grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr);
-  align-items: start;
+.project-link { display: block; color: inherit; text-decoration: none; }
+.project-link:focus-visible { outline: 2px solid #f0bf6c; outline-offset: 5px; }
+.project-preview {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.73;
+  border-radius: 6px;
+  background: #202020;
 }
-.studio-work-index__lead .work-entry:nth-child(2) { margin-top: clamp(15px, 5vw, 68px); }
-.work-entry { display: block; text-decoration: none; color: inherit; }
-.work-image { overflow: hidden; background: #e5ded0; }
-.work-image img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1.6;
-  object-fit: cover;
-  transition: transform .45s ease;
-}
-.studio-work-index__lead .work-entry:first-child img { aspect-ratio: 1.27; }
-.work-entry:hover img { transform: scale(1.025); }
-.work-entry h3 {
+.project-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.project-overlay {
+  position: absolute;
+  inset: 0;
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 16px 0 5px;
-  padding-top: 13px;
-  border-top: 1px solid var(--editorial-rule);
-  font-size: clamp(1.4rem, 2.75vw, 2.6rem);
-  letter-spacing: -.045em;
-  line-height: 1.1;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  background: rgb(12 12 12 / 65%);
+  backdrop-filter: blur(5px);
+  color: #fff;
+  opacity: 0;
+  font-size: clamp(1.25rem, 2vw, 2rem);
+  font-weight: 500;
+  letter-spacing: -.035em;
+  transition: opacity .22s ease-out;
 }
-.work-entry span { color: var(--editorial-gold); }
-.work-entry p { max-width: 53ch; color: var(--editorial-muted); line-height: 1.55; }
+.project-caption {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  padding-top: 15px;
+}
+.project-caption h2 { margin: 0; font-size: 1.125rem; font-weight: 550; line-height: 1.3; letter-spacing: -.025em; }
+.project-arrow { color: #f0bf6c; line-height: 1; }
+.project-caption p { grid-column: 1 / -1; margin: 3px 0 0; color: #aaa; font: 400 .9rem/1.5 Inter, sans-serif; }
+.project-link:focus-visible .project-overlay { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .project-link:hover .project-overlay { opacity: 1; }
+}
 @media (max-width: 700px) {
-  .work-grid, .studio-work-index__lead .work-grid { grid-template-columns: minmax(0, 1fr); }
-  .studio-work-index__lead .work-entry:nth-child(2) { margin-top: 0; }
+  .project-grid { grid-template-columns: 1fr; }
+  .project-caption { padding-top: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .work-entry:hover img { transform: none; }
+  .project-overlay { transition: none; }
 }
 </style>

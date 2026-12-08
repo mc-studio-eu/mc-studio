@@ -178,6 +178,21 @@ export const caseStudies: Record<string, LocalizedValue<CaseStudy>> = {
     },
   },
 
+  'abri-toi': {
+    fr: {
+      headline: 'Aider les collectivités à choisir un abri pour leurs espaces publics.',
+      client: 'Abri Toi conçoit des abris d’ombrage pour les espaces publics.',
+      problem: 'Une collectivité doit pouvoir comparer les modèles et trouver la documentation technique adaptée à son aménagement.',
+      solution: 'Le catalogue présente chaque abri en situation. Les fiches regroupent les usages, les caractéristiques et une demande de documentation. L’équipe publie ses réalisations et ses articles depuis Sanity.',
+    },
+    en: {
+      headline: 'Helping local authorities choose shade shelters for public spaces.',
+      client: 'Abri Toi designs shade shelters for public spaces.',
+      problem: 'Local authorities need to compare models and find the technical documentation that matches their site.',
+      solution: 'The catalogue shows how each shelter can be used. Product pages bring together use cases, specifications and a documentation request form. The team publishes installations and articles through Sanity.',
+    },
+  },
+
   'fontaines-vtc': {
     fr: {
       headline: 'Transformer une recherche locale en réservation.',

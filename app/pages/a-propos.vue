@@ -122,12 +122,12 @@ useStudioSeo(
   aspect-ratio: .92;
   object-fit: cover;
   object-position: 49% 47%;
-  filter: grayscale(1) sepia(.12);
+  border-radius: 16px;
 }
 .founder-intro figcaption {
   padding: 11px 0 0;
-  border-top: 1px solid var(--editorial-ink);
-  color: var(--editorial-muted);
+  border-top: 1px solid var(--studio-rule);
+  color: var(--studio-muted);
   font-size: .83rem;
 }
 @media (max-width: 720px) {

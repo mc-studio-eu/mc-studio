@@ -394,6 +394,10 @@
           "Copywriting"
         ]
       },
+      "abri_toi": {
+        "description": "A shade shelter catalogue that helps local authorities compare models and plan their projects.",
+        "tags": ["Catalogue website", "Design", "Sanity"]
+      },
       "souji_nova": {
         "description": "Souji Nova is a cleaning company for individuals and professionals.\nCustom landing page: reassuring design, clear offer, optimized path to generate more requests.",
         "tags": [
