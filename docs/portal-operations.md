@@ -1,5 +1,15 @@
 # Automatisations du portail
 
+## Prévenir un client après des modifications
+
+Les modifications d’un projet restent visibles dans le portail. Elles ne déclenchent aucun e-mail au client, même lors de la publication d’une maquette. Les anciennes notifications de modification encore en attente ne sont plus expédiées.
+
+Dans **Clients**, ouvrez le projet et la rubrique à partager. Cliquez sur **Prévenir le client**, vérifiez le destinataire et le message, puis cliquez sur **Envoyer l’e-mail**. Le lien ouvre la rubrique sélectionnée ou la vue d’ensemble depuis les paramètres. Seuls les comptes actifs du client ayant autorisé les e-mails sont proposés. Fermer l’aperçu sans confirmer ne déclenche aucun envoi.
+
+Les relances configurées, les bilans validés, les invitations et les e-mails liés au compte ou à une signature restent indépendants de cette action.
+
+## Relances et bilans
+
 Dans l’administration, ouvrez **Automatisations** et sélectionnez un projet pour lancer une relance ou préparer un bilan. La planification récurrente se règle par scénario et est désactivée à l’installation.
 
 - **Relances** vérifie les demandes de fichiers, les validations, les paiements et les étapes attribuées. Elle tient compte des préférences, des rôles et du dernier rappel de chaque membre. Un rappel en attente de courriel est annulé si l’action est clôturée ou si son destinataire n’est plus concerné au moment de la vérification avant envoi.

@@ -880,6 +880,35 @@ async function run() {
       expectStatus(await request('/api/portal/notifications/remind', { method: 'POST', body: { projectId: 'project-a' } }), 401)
     })
 
+    await test('mockup edits stay in the portal and only admins can prepare or send project email', async () => {
+      const projectId = 'project-a', tab = 'mockup'
+      const mockup = { projectId, kind: tab, title: 'Nouvelle interface', url: 'https://example.invalid/v1', status: 'pending' }
+      const created = await request('/api/portal/resources', { method: 'POST', cookie: admin, body: mockup })
+      expectStatus(created, 200)
+      expectStatus(await request(`/api/portal/resources/${created.data.id}`, {
+        method: 'PATCH', cookie: admin, body: { ...mockup, url: 'https://example.invalid/v2' }
+      }), 200)
+      const notices = db.prepare("SELECT visible,email_status FROM portal_notifications WHERE user_id='contributor' AND kind='mockup' AND title=?").all('Nouvelle maquette : Nouvelle interface')
+      assert.equal(notices.length, 2)
+      assert.ok(notices.every(row => row.visible === 1 && row.email_status === 'disabled'))
+
+      const route = '/api/portal/notifications/project-email'
+      const previewUrl = route + '?projectId=project-a&tab=mockup'
+      expectStatus(await request(previewUrl), 401)
+      expectStatus(await request(previewUrl, { cookie: decider }), 403)
+      const preview = await request(previewUrl, { cookie: admin })
+      expectStatus(preview, 200)
+      const { subject, message, link, emailReady, recipients } = preview.data
+      assert.equal(emailReady, false)
+      assert.equal(link, baseUrl + '/portal?projectId=project-a&tab=mockup')
+      assert.ok(!recipients.some(person => person.id === 'decider' || person.id === 'other-org'))
+      const { id, email } = recipients.find(person => person.id === 'contributor')
+      const body = { projectId, tab, subject, message, link, email, recipientId: id, requestId: randomUUID() }
+      expectStatus(await request(route, { method: 'POST', cookie: decider, body }), 403)
+      expectStatus(await request(route, { method: 'POST', cookie: admin, headers: { origin: 'https://other.invalid' }, body }), 403)
+      expectStatus(await request(route, { method: 'POST', cookie: admin, body }), 503, 'transport disabled')
+    })
+
     assert.ok(admin && outsider)
   } finally {
     db?.close()

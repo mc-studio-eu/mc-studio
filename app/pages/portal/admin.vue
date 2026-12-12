@@ -525,6 +525,7 @@ onBeforeUnmount(() => {
             <nav v-if="activeProject" class="admin-project-tabs" aria-label="Rubriques du projet">
               <button v-for="tab in projectTabs" :key="tab.id" type="button" :aria-current="projectTab===tab.id?'page':undefined" @click="openProjectTab(tab.id)"><UIcon :name="tab.icon"/> {{ tab.label }}</button>
             </nav>
+            <LazyPortalProjectEmail v-if="activeProject" :project-id="activeProject.id" :project-name="activeProject.name" :tab="projectTab === 'resources' ? resourceTab : projectTab" />
             <template v-if="activeProject && projectTab==='roadmap'">
               <PortalRoadmap :key="`${activeProject.id}:${roadmapItem}`" :project-id="activeProject.id" :item-id="roadmapItem" embedded @resource="openProjectResource" @changed="updateRoadmap"/>
               <PortalReminders :key="activeProject.id" :project-id="activeProject.id"/>

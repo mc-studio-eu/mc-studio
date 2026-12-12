@@ -29,15 +29,17 @@ export async function notificationPreferences(userId:string) {
  const row=await (await portalDb()).prepare('SELECT in_app AS inApp,email,reminder_days AS reminderDays FROM portal_notification_preferences WHERE user_id=?').get(userId)
  return {inApp:row?Boolean(row.inApp):true,email:row?Boolean(row.email):true,reminderDays:row?Number(row.reminderDays):3}
 }
-// Persistent queue commits with the originating mutation. Network delivery happens separately.
+// Project edits only update the client's inbox. Reminders and approved reports
+// retain their own delivery flow. Manual project emails have a separate endpoint.
 export async function notifyProject(projectId:string,kind:string,title:string,body='',excludeUserId?:string,dedupePrefix?:string,onlyUserId?:string) {
  const db=await portalDb()
  const users=await db.prepare(`SELECT u.id,COALESCE(p.in_app,1) AS inApp,COALESCE(p.email,1) AS email FROM users u JOIN projects project ON project.organization_id=u.organization_id LEFT JOIN portal_members m ON m.user_id=u.id LEFT JOIN portal_notification_preferences p ON p.user_id=u.id WHERE project.id=? AND u.role='client' AND COALESCE(m.suspended,0)=0 ${onlyUserId ? 'AND u.id=?' : ''}`).all(...(onlyUserId ? [projectId,onlyUserId] : [projectId]))
  let inserted=0
  for(const user of users) {
   if(user.id===excludeUserId)continue
-  if(!user.inApp && !user.email)continue
-  const result=await db.prepare('INSERT INTO portal_notifications(id,user_id,project_id,kind,title,body,created_at,visible,email_status,dedupe_key) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(dedupe_key) DO NOTHING').run(randomUUID(),user.id,projectId,kind,title,body,new Date().toISOString(),user.inApp?1:0,user.email?'pending':'disabled',dedupePrefix?`${dedupePrefix}:${user.id}`:null)
+  const queueEmail = isOperationEmail(kind) && user.email
+  if(!user.inApp && !queueEmail)continue
+  const result=await db.prepare('INSERT INTO portal_notifications(id,user_id,project_id,kind,title,body,created_at,visible,email_status,dedupe_key) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(dedupe_key) DO NOTHING').run(randomUUID(),user.id,projectId,kind,title,body,new Date().toISOString(),user.inApp?1:0,queueEmail?'pending':'disabled',dedupePrefix?`${dedupePrefix}:${user.id}`:null)
   inserted+=result.changes
  }
  return inserted
@@ -52,6 +54,7 @@ export async function notifyProjectAdmins(projectId:string,kind:string,title:str
   await db.prepare('INSERT INTO portal_notifications(id,user_id,project_id,kind,title,body,created_at,visible,email_status,dedupe_key) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(dedupe_key) DO NOTHING').run(randomUUID(),admin.id,projectId,kind,title,body,new Date().toISOString(),admin.inApp?1:0,admin.email?'pending':'disabled',dedupePrefix?`${dedupePrefix}:${admin.id}`:null)
  }
 }
+export const notificationEmailSubject = (title: string) => title + ' · MC Studio'
 const operationKinds = "('reminder','roadmap_reminder','weekly_report')"
 const canDispatch = `(n.kind NOT IN ${operationKinds} OR (
  NOT EXISTS (SELECT 1 FROM portal_operation_control c WHERE c.id=1 AND c.paused=1)
@@ -124,13 +127,15 @@ export async function flushNotificationEmails(event:any, options?:{operationsOnl
  const transportReady = operationsEmailState(event) === 'configured'
  const baseUrl = transportReady ? portalBaseUrl(event) : ''
  const stale=`sending:${Date.now()-10*60000}`, failed=`failed:${Date.now()-5*60000}`
+ // Never retry legacy client change emails or drain scheduled reminders on a project edit.
+ const scope = options?.operationsOnly ? `u.role='client' AND n.kind IN ${operationKinds}` : "u.role='admin'"
  const queued: QueuedEmail[] = await db.prepare(`
   SELECT n.id,n.title,n.body,n.kind,u.email,u.role,n.project_id,n.email_status,n.created_at,n.dedupe_key,n.user_id
   FROM portal_notifications n JOIN users u ON u.id=n.user_id
   LEFT JOIN portal_members m ON m.user_id=u.id LEFT JOIN portal_notification_preferences p ON p.user_id=u.id
   WHERE (n.email_status IN ('pending','failed') OR (n.email_status LIKE 'sending:%' AND n.email_status<?) OR (n.email_status LIKE 'failed:%' AND n.email_status<?))
   AND COALESCE(m.suspended,0)=0 AND COALESCE(p.email,1)=1 AND ${canDispatch}
-  ${options?.operationsOnly ? `AND n.kind IN ${operationKinds}` : ''}
+  AND ${scope}
   ${transportReady ? '' : "AND n.kind<>'weekly_report'"}
   ORDER BY n.created_at,n.id LIMIT ?
  `).all(stale,failed,options?.limit ?? 100)
@@ -141,7 +146,7 @@ export async function flushNotificationEmails(event:any, options?:{operationsOnl
   const tab=roadmapNotification?'roadmap':requestNotification?'requests':''
   const path=tab && notification.role==='admin'?'/portal/admin':'/portal'
   const link=`${baseUrl}${path}?projectId=${encodeURIComponent(notification.project_id)}${tab?'&tab='+tab:''}`
-  const subject=`${notification.title} · MC Studio`
+  const subject=notificationEmailSubject(notification.title)
   const body=`${notification.body}\n\n${link}`
   const claim=`sending:${Date.now()}:${randomUUID()}`
   const operation = isOperationEmail(notification.kind)

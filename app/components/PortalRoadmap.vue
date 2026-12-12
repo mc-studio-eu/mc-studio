@@ -226,7 +226,7 @@ function submitValidation() {
   }
   mutate(`/steps/${selectedId.value}/validation`, 'POST', {
     description: validationForm.description, url: validationForm.url, resourceId: validationForm.resourceId || null, dueDate: validationForm.dueDate || null,
-  }, 'Demande de validation envoyée.')
+  }, 'Demande de validation publiée dans le portail.')
 }
 
 function decide(item: RoadmapValidation) {
@@ -498,7 +498,7 @@ onBeforeUnmount(() => { alive = false })
           </div>
         </form>
         <form v-if="dialogMode==='submit'" class="rm-form" @submit.prevent="submitValidation">
-          <p class="rm-muted">Le décideur du projet recevra une notification pour « {{ selectedStep?.title }} ».</p>
+          <p class="rm-muted">Le décideur du projet verra dans le portail la demande de validation pour « {{ selectedStep?.title }} ».</p>
           <fieldset :disabled="busy">
             <label class="rm-wide">Consignes pour la validation<textarea v-model="validationForm.description" required rows="4" maxlength="3000" placeholder="Indiquez les éléments à vérifier…"/></label>
             <label v-if="resources.length">Pièce jointe<select v-model="validationForm.resourceId"><option value="">Choisir une ressource du projet</option><option v-for="resource in resources" :key="resource.id" :value="resource.id">{{ resource.title }}</option></select></label>
@@ -507,7 +507,7 @@ onBeforeUnmount(() => { alive = false })
           </fieldset>
           <div class="rm-form-actions">
             <button type="button" class="rm-button" :disabled="busy" @click="returnToDetails">Annuler</button>
-            <button type="submit" class="rm-button rm-primary" :disabled="busy">{{ busy?'Envoi…':'Envoyer la demande' }}</button>
+            <button type="submit" class="rm-button rm-primary" :disabled="busy">{{ busy?'Publication…':'Publier la demande' }}</button>
           </div>
         </form>
         <form v-if="dialogMode==='decision'" class="rm-form" @submit.prevent="submitDecision">
