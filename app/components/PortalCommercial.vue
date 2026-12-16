@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { salesStages as stageLabels, type SalesStage as Stage } from '#shared/portal-sales'
+
 interface Contact {
   id: string; name: string; company: string; email: string; phone: string; role: string; notes: string
   organizationId: string | null; organizationName: string | null; archivedAt: string | null
@@ -50,11 +52,6 @@ interface Snapshot {
   summary: { expectedCents: number; overdueCents: number; receipts: number; refunds: number }
 }
 
-const stageLabels = {
-  network: 'Réseau', new: 'Nouveau', qualified: 'Qualifié', proposal: 'Proposition',
-  negotiation: 'Négociation', won: 'Gagné', lost: 'Perdu'
-}
-type Stage = keyof typeof stageLabels
 const historyLabels = { created: 'Création', updated: 'Modification', converted: 'Conversion en projet' }
 const documentLabels = { quote: 'Devis', contract: 'Contrat' }
 const entryLabels = { receipt: 'Encaissement', refund: 'Remboursement', failed: 'Paiement échoué' }
@@ -65,6 +62,7 @@ type Decimal = number | string
 const endpoint = '/api/portal/admin/commercial'
 const emit = defineEmits<{ changed: [] }>()
 const route = useRoute()
+const router = useRouter()
 const localePath = useLocalePath()
 const snapshot = ref<Snapshot>()
 const tab = ref<Tab>('pipeline')
@@ -225,9 +223,25 @@ watch(() => route.query.invoiceId, value => {
 watch(() => route.query.opportunityId, value => {
   if (typeof value === 'string' && value) {
     changeTab('pipeline')
-    chooseOpportunity(value)
+    if (value === 'new') {
+      editOpportunity()
+      void router.replace({ query: { ...route.query, opportunityId: undefined } })
+    }
+    else chooseOpportunity(value)
   }
 }, { immediate: true })
+
+// A dashboard link targets the exact CRM revision used in the totals.
+watch([() => route.query.quoteId, () => Boolean(snapshot.value)], ([id, ready]) => {
+  if (ready && typeof id === 'string') {
+    const version = document.getElementById('crm-version-' + id)
+    if (version instanceof HTMLDetailsElement) {
+      version.open = true
+      version.querySelector('summary')?.focus({ preventScroll: true })
+      version.scrollIntoView({ block: 'center' })
+    }
+  }
+}, { flush: 'post' })
 
 function editContact(item?: Contact) {
   Object.assign(contactForm, { id: item?.id || '', organizationId: item?.organizationId || '', name: item?.name || '',
@@ -627,7 +641,7 @@ onMounted(refresh)
                   <p><strong>{{ versionsOf(item.id)[0]?.title || documentLabels[item.kind] }}</strong> · {{ documentLabels[item.kind] }}</p>
                   <button type="button" class="quiet-button" :disabled="working" @click="editVersion(item.kind, item)">Nouvelle version</button>
                 </header>
-                <details v-for="version in versionsOf(item.id)" :key="version.id" class="version">
+                <details v-for="version in versionsOf(item.id)" :key="version.id" :id="'crm-version-' + version.id" class="version">
                   <summary>Version {{ version.version }} · {{ timestamp(version.createdAt) }} · {{ money(version.amountCents) }} HT
                     <span v-if="version.signedOn" class="badge success">Signature confirmée</span>
                   </summary>

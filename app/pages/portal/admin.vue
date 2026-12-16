@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { adminMenu, type AdminMenuId } from '#shared/portal-admin-menu'
 import { memberRoleLabels, portalDate, resourceLabels, type MemberRole, type PortalMember, type ResourceKind } from '~/types/portal'
 
 type Project = { id: string; organizationId: string; name: string; description: string; currentPhase: string; reviewState?: string | null; reviewFeedback?: string | null; status: string; progress: number; dueDate: string; createdAt?: string; updatedAt?: string; decisionMakerId?:string|null;decisionMakerName?:string }
@@ -10,10 +11,10 @@ type Client = { members: TeamMember[]; invitations: TeamInvitation[]; id: string
 const ready = ref(false)
 const loadError = ref('')
 const route = useRoute(), router = useRouter(), localePath = useLocalePath()
-type AdminSection = 'today' | 'commercial' | 'operations' | 'clients' | 'projects' | 'growth' | 'assets' | 'account' | 'notifications' | 'storage'
+type AdminSection = AdminMenuId | 'projects'
 type ProjectTab = 'roadmap' | 'requests' | 'settings' | 'resources'
 type AdminResource = ResourceKind | 'assets' | 'satisfaction'
-const adminSections: readonly string[] = ['today', 'commercial', 'operations', 'clients', 'projects', 'growth', 'assets', 'account', 'notifications', 'storage']
+const adminSections: readonly string[] = [...adminMenu.map(item => item.id), 'projects']
 const isResourceTab = (value: unknown): value is AdminResource => typeof value === 'string' && (value === 'assets' || value === 'satisfaction' || Object.hasOwn(resourceLabels, value))
 const projectTabs = [
   { id: 'roadmap', label: 'Roadmap', icon: 'i-tabler-route' },
@@ -257,16 +258,16 @@ const invitationExpired = (expiresAt: string) => expiresAt <= new Date().toISOSt
 const retryInvites = () => { inviteEmail.value = inviteResults.value.filter(result => result.error).map(result => result.email).join('\n'); inviteResults.value = []; inviteError.value = '' }
 
 const goToSection = (tab: AdminSection, replace = false) => {
-  const location = { query: { ...route.query, tab, clientId: undefined, projectId: undefined, stepId: undefined, resource: undefined, requestId: undefined, onboardingProjectId: undefined, invoiceId: undefined, opportunityId: undefined } }
+  const location = { query: { ...route.query, tab, clientId: undefined, projectId: undefined, stepId: undefined, quoteId: undefined, resource: undefined, requestId: undefined, onboardingProjectId: undefined, invoiceId: undefined, opportunityId: undefined } }
   return replace ? router.replace(location) : router.push(location)
 }
 const goToProject = (clientId: string, projectId?: string, tab: ProjectTab = 'roadmap', resource?: AdminResource, replace = false) => {
-  const location = { query: { ...route.query, tab: projectId ? tab : undefined, clientId, projectId, stepId: undefined, resource: tab === 'resources' && resource !== 'payment' ? resource : undefined, requestId: undefined, onboardingProjectId: undefined, invoiceId: undefined, opportunityId: undefined } }
+  const location = { query: { ...route.query, tab: projectId ? tab : undefined, clientId, projectId, stepId: undefined, quoteId: undefined, resource: tab === 'resources' && resource !== 'payment' ? resource : undefined, requestId: undefined, onboardingProjectId: undefined, invoiceId: undefined, opportunityId: undefined } }
   return replace ? router.replace(location) : router.push(location)
 }
 const selectRequest = (id: string) => {
   if (!selected.value || !activeProject.value) return
-  return router.push({ query: { ...route.query, clientId: selected.value.id, projectId: activeProject.value.id, tab: 'requests', requestId: id || undefined, stepId: undefined, resource: undefined } })
+  return router.push({ query: { ...route.query, clientId: selected.value.id, projectId: activeProject.value.id, tab: 'requests', requestId: id || undefined, stepId: undefined, quoteId: undefined, resource: undefined } })
 }
 const openClient = (client: Client) => goToProject(client.id, client.projects[0]?.id)
 const openProjectTab = (tab: ProjectTab, resource = resourceTab.value) => {
@@ -471,19 +472,10 @@ onBeforeUnmount(() => {
 
         <nav aria-label="Administration">
 
-          <button :class="{ active: section === 'today' }" :aria-current="section === 'today' ? 'page' : undefined" @click="goToSection('today')"><UIcon name="i-tabler-layout-dashboard" />Aujourd’hui</button>
-
-          <button :class="{ active: section === 'commercial' }" :aria-current="section === 'commercial' ? 'page' : undefined" @click="goToSection('commercial')"><UIcon name="i-tabler-briefcase" />CRM & finances</button>
-
-          <button :class="{ active: section === 'operations' }" :aria-current="section === 'operations' ? 'page' : undefined" @click="goToSection('operations')"><UIcon name="i-tabler-automation" />Automatisations</button>
-
-          <button :class="{ active: section === 'clients' && !selected }" :aria-current="section === 'clients' && !selected ? 'page' : undefined" @click="goToSection('clients')"><UIcon name="i-tabler-users" />Clients</button>
-
-          <button :class="{ active: section === 'growth' }" :aria-current="section === 'growth' ? 'page' : undefined" @click="goToSection('growth')"><UIcon name="i-tabler-chart-line" />Croissance & performance</button>
-
-          <button :class="{ active: section === 'storage' }" :aria-current="section === 'storage' ? 'page' : undefined" @click="goToSection('storage')"><UIcon name="i-tabler-database" />Stockage</button>
-
-          <button :class="{active:section==='notifications'}" :aria-current="section === 'notifications' ? 'page' : undefined" @click="goToSection('notifications')"><UIcon name="i-tabler-bell"/>Notifications</button><button :class="{active:section==='account'}" :aria-current="section === 'account' ? 'page' : undefined" @click="goToSection('account')"><UIcon name="i-tabler-user"/>Mon compte</button><button :class="{ active: section === 'assets' }" :aria-current="section === 'assets' ? 'page' : undefined" @click="goToSection('assets')"><UIcon name="i-tabler-photo" />Prompt IA</button>
+          <button v-for="item in adminMenu" :key="item.id" :class="{ active: section === item.id && !selected }"
+            :aria-current="section === item.id && !selected ? 'page' : undefined" @click="goToSection(item.id)">
+            <UIcon :name="item.icon" />{{ item.label }}
+          </button>
 
         </nav>
 
@@ -499,13 +491,18 @@ onBeforeUnmount(() => {
 
       </aside>
 
-      <section class="admin-main" :inert="!!activeModal">
+      <section class="admin-main" :class="{ 'sales-page': section === 'sales' }" :inert="!!activeModal">
 
-        <header class="admin-header"><span>MC Studio <span class="slash">/</span> Administration <template v-if="selected"><span class="slash">/</span>{{ selected.name }}</template></span><div class="portal-header-actions"><PortalThemeToggle /><span class="admin-user"><span class="admin-avatar">{{ adminName.split(' ').map(part => part[0]).slice(0, 2).join('').toUpperCase() }}</span>{{ adminName }}</span></div></header>
+        <header class="admin-header">
+          <h1 v-if="section === 'sales'">Suivi commercial</h1>
+          <span v-else>MC Studio <span class="slash">/</span> Administration <template v-if="selected"><span class="slash">/</span>{{ selected.name }}</template></span><div class="portal-header-actions">
+            <LazyPortalSalesShortcuts v-if="section === 'sales'" :hidden-pages="[]" @navigate="goToSection" />
+            <PortalThemeToggle /><span class="admin-user"><span class="admin-avatar">{{ adminName.split(' ').map(part => part[0]).slice(0, 2).join('').toUpperCase() }}</span>{{ adminName }}</span></div></header>
 
         <div class="admin-content">
 
           <PortalStudio v-if="section==='today' && !selected" :clients="clients" @project-created="loadClients" @invite="id => { const client = clients.find(client => client.id === id); if (client) startInvite(client) }" />
+          <LazyPortalSales v-else-if="section==='sales' && !selected" />
           <PortalCommercial v-else-if="section==='commercial' && !selected" @changed="loadClients" />
           <PortalOperations v-else-if="section==='operations' && !selected" />
           <PortalAccount v-else-if="section==='account' && !selected" :name="adminName" :email="adminEmail"/><PortalNotifications v-else-if="section==='notifications' && !selected" @open-project="openNotificationProject"/><PortalGrowth v-else-if="section==='growth' && !selected"/>
@@ -526,7 +523,9 @@ onBeforeUnmount(() => {
               <button v-for="tab in projectTabs" :key="tab.id" type="button" :aria-current="projectTab===tab.id?'page':undefined" @click="openProjectTab(tab.id)"><UIcon :name="tab.icon"/> {{ tab.label }}</button>
             </nav>
             <LazyPortalProjectEmail v-if="activeProject" :project-id="activeProject.id" :project-name="activeProject.name" :tab="projectTab === 'resources' ? resourceTab : projectTab" />
-            <template v-if="activeProject && projectTab==='roadmap'">
+            <LazyPortalSalesProjectQuote v-if="activeProject && route.query.tab === 'quote' && typeof route.query.quoteId === 'string'"
+              :key="route.query.quoteId" :project-id="activeProject.id" :quote-id="route.query.quoteId" />
+            <template v-else-if="activeProject && projectTab==='roadmap'">
               <PortalRoadmap :key="`${activeProject.id}:${roadmapItem}`" :project-id="activeProject.id" :item-id="roadmapItem" embedded @resource="openProjectResource" @changed="updateRoadmap"/>
               <PortalReminders :key="activeProject.id" :project-id="activeProject.id"/>
             </template>
@@ -709,4 +708,9 @@ onBeforeUnmount(() => {
   .create-modal { overflow-y: auto; }
   .modal-body { flex: 0 0 auto; overflow-y: visible; }
 }
+.sales-page .admin-header h1{font-size:19px;font-weight:600;white-space:nowrap;line-height:1.25}
+.sales-page .admin-content{padding-top:18px;padding-bottom:32px}
+@media(min-width:961px){.sales-page .admin-header{height:60px;padding-inline:24px}.sales-page .admin-content{padding-inline:24px}}
+@media(max-width:1100px){.sales-page .admin-user{font-size:0;gap:0}}
+@media(max-width:700px){.sales-page .admin-header{height:auto;min-height:58px;flex-wrap:wrap;padding-block:10px;gap:8px}}
 </style>

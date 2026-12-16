@@ -6,6 +6,7 @@ import { portalRoadmapMigration, portalSchema } from './portal-schema.ts'
 import { portalOperationsSchema } from './portal-operations-schema.ts'
 import { portalStudioSchema } from './portal-studio-schema.ts'
 import { portalCommercialSchema } from './portal-commercial-schema.ts'
+import { portalQuoteSchema } from './portal-quote-schema.ts'
 import { portalContactIntakeSchema } from './portal-contact-intake-schema.ts'
 
 const transactionContext = new AsyncLocalStorage<PoolClient>()
@@ -13,7 +14,7 @@ let database: Promise<PortalDatabase> | undefined
 export interface PortalDatabase {
  dialect: 'postgres' | 'sqlite'
  prepare(sql: string): { get(...args: any[]): Promise<any>; all(...args: any[]): Promise<any[]>; run(...args: any[]): Promise<{ changes: number }> }
- transaction<T>(fn: (db: PortalDatabase) => Promise<T>): Promise<T>
+ transaction<T>(fn: (db: PortalDatabase) => Promise<T>, options?: { readOnly?: boolean }): Promise<T>
  close(): Promise<void>
 }
 // Query text is application-owned; preserve camelCase SQL aliases on PostgreSQL.
@@ -42,6 +43,7 @@ async function connect(): Promise<PortalDatabase> {
    await client.query(portalStudioSchema)
    await client.query(portalCommercialSchema)
    await client.query(portalContactIntakeSchema)
+   await client.query(portalQuoteSchema)
    await client.query("UPDATE resources SET kind='file' WHERE kind='document'")
    await client.query("UPDATE resources SET archived=1,updated_at=CURRENT_TIMESTAMP WHERE id IN ('mc-wiki-welcome','mc-wiki-feedback','mc-wiki-files') AND archived=0")
    await client.query("UPDATE resources SET url='https://mc-studio.notion.site/Client-Documentation-3b7bde6abe06805fb2c1c15e50d14a0a?pvs=74',updated_at=CURRENT_TIMESTAMP WHERE id='mc-wiki-client-documentation' AND url<>'https://mc-studio.notion.site/Client-Documentation-3b7bde6abe06805fb2c1c15e50d14a0a?pvs=74'")
@@ -63,11 +65,11 @@ async function connect(): Promise<PortalDatabase> {
     all: async (...args) => (await query(sql, args)).rows,
     run: async (...args) => ({ changes: (await query(sql, args)).rowCount || 0 })
    }),
-   transaction: async fn => {
+   transaction: async (fn, options) => {
     if (transactionContext.getStore()) return fn(db)
     const c = await pool.connect()
     try {
-     await c.query('BEGIN'); await c.query('SET LOCAL search_path TO mc_portal')
+     await c.query(options?.readOnly ? 'BEGIN READ ONLY' : 'BEGIN'); await c.query('SET LOCAL search_path TO mc_portal')
      const value = await transactionContext.run(c, () => fn(db))
      await c.query('COMMIT'); return value
     } catch (error) { await c.query('ROLLBACK'); throw error }
@@ -91,6 +93,7 @@ async function connect(): Promise<PortalDatabase> {
   sqlite.exec(portalStudioSchema)
   sqlite.exec(portalCommercialSchema)
   sqlite.exec(portalContactIntakeSchema)
+  sqlite.exec(portalQuoteSchema)
   sqlite.exec('COMMIT')
  }
  catch (error) { sqlite.exec('ROLLBACK'); sqlite.close(); throw error }
@@ -114,8 +117,8 @@ async function connect(): Promise<PortalDatabase> {
    all: (...args) => exclusive(async () => sqlite.prepare(sql).all(...args)),
    run: (...args) => exclusive(async () => ({ changes: Number(sqlite.prepare(sql).run(...args).changes) }))
   }),
-  transaction: fn => exclusive(async () => {
-   sqlite.exec('BEGIN IMMEDIATE')
+  transaction: (fn, options) => exclusive(async () => {
+   sqlite.exec(options?.readOnly ? 'BEGIN' : 'BEGIN IMMEDIATE')
    try { const result = await fn(db); sqlite.exec('COMMIT'); return result }
    catch (error) { sqlite.exec('ROLLBACK'); throw error }
   }),
