@@ -113,7 +113,15 @@ try {
   await assert.rejects(qualifyStudioRequest(db, 'admin', 'req', { ...qualification, dueDate: '2099-02-29' }), status(400))
   const cockpitDay = '2099-03-04'
   await qualifyStudioRequest(db, 'admin', 'req', qualification)
-  let queue = await studioCockpit(db, [], cockpitDay)
+  let queue = await studioCockpit(db, [{
+    id: 'term', invoiceId: 'invoice', projectId: 'converted', projectName: 'Projet CRM',
+    organizationId: 'org', organizationName: 'Studio', title: 'Solde', reference: 'F-001',
+    dueDate: '2099-04-01', remainingCents: 5000
+  }], cockpitDay)
+  assert.equal(queue.items.find(item => item.id === 'invoice:term').link, null)
+  assert.deepEqual(queue.items.find(item => item.id === 'due').link, {
+    clientId: 'org', projectId: 'converted', tab: 'resources', resource: 'payment'
+  })
   assert.deepEqual(new Set(queue.items.map(item => item.category)), new Set(['request', 'validation', 'document', 'deliverable', 'payment']))
   assert.equal(queue.items.some(item => item.id === 'paid'), false)
   assert.equal(queue.priorities.length, 3)
@@ -121,6 +129,7 @@ try {
   assert.match(queue.priorities[0].reason, /Priorité urgente.*En retard/)
   assert.deepEqual(queue.priorities[0].link, { clientId: 'org', projectId: 'converted', tab: 'requests', requestId: 'req' })
   assert.deepEqual(queue.decisions.map(item => item.id), ['run:failure', 'opportunity:lead'])
+  assert.deepEqual(queue.decisions[1].link, { tab: 'sales' })
   await qualifyStudioRequest(db, 'admin', 'req', { ...qualification, snoozedUntil: '2099-03-05' })
   queue = await studioCockpit(db, [], cockpitDay)
   assert.equal(queue.items.find(item => item.id === 'req').snoozed, true)

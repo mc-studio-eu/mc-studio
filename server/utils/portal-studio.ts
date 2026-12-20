@@ -472,7 +472,7 @@ export async function studioCockpit(db: PortalDatabase, commercial: CommercialPa
       organizationId: payment.organizationId, projectId: payment.projectId,
       organizationName: payment.organizationName, projectName: payment.projectName,
       responsibleName: null, dueDate: roadmapDate(payment.dueDate), snoozed: false, reason: '',
-      link: { tab: 'commercial', invoiceId: payment.invoiceId }
+      link: null
     }, today, today))
   ]
   work.sort((a, b) => b.score - a.score
@@ -493,7 +493,7 @@ export async function studioCockpit(db: PortalDatabase, commercial: CommercialPa
       ...opportunities.map(row => ({
         id: `opportunity:${row.id}`, title: row.title,
         detail: row.action || (row.stage === 'new' ? 'Nouvelle opportunité à qualifier' : 'Prochaine action'),
-        dueDate: roadmapDate(row.dueDate), link: { tab: 'commercial', opportunityId: row.id }
+        dueDate: roadmapDate(row.dueDate), link: { tab: 'sales' }
       }))
     ]
   }

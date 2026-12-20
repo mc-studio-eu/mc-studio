@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { salesReport, shiftMonth } from '#shared/portal-sales-report'
-import type { SalesSnapshot, SalesQuote } from '#shared/portal-sales'
+import { NuxtLink } from '#components'
+import type { SalesSnapshot } from '#shared/portal-sales'
 import { salesMoney, salesMonth, salesDate, exportSalesCsv } from '~/utils/portalSales'
 
 const data = shallowRef<SalesSnapshot>()
@@ -32,11 +33,6 @@ function show(panel: 'agenda' | 'quotes', filter: typeof status.value = 'all') {
   detail.value = panel
   status.value = filter
   nextTick(() => modal.value?.showModal())
-}
-function quoteLink(item: SalesQuote) {
-  return { query: item.source === 'portal'
-    ? { tab: 'quote', projectId: item.projectId, quoteId: item.id }
-    : { tab: 'commercial', opportunityId: item.opportunityId, quoteId: item.versionId } }
 }
 function download() {
   const result = report.value
@@ -102,12 +98,11 @@ onMounted(load)
             <button aria-label="Fermer" class="sales-control" @click="modal?.close()"><UIcon name="i-tabler-x" /></button>
           </header>
           <template v-if="detail === 'agenda'">
-            <p>{{ salesDate(data.today) }} · Actions du CRM</p>
+            <p>{{ salesDate(data.today) }}</p>
             <p v-if="!agenda.length">{{ summary }}</p>
-            <NuxtLink v-for="item in agenda" :key="item.id" :to="{ query: { tab: 'commercial', opportunityId: item.id } }">
+            <div v-for="item in agenda" :key="item.id" class="detail-row">
               <span><strong>{{ item.company || item.title }}</strong>{{ item.nextAction || item.title }}</span>
-              <UIcon name="i-tabler-chevron-right" />
-            </NuxtLink>
+            </div>
           </template>
           <template v-else>
             <p>Les devis sont regroupés par date d’émission. Le taux de signature correspond au nombre de devis signés divisé par le nombre de devis signés ou en cours.</p>
@@ -115,11 +110,13 @@ onMounted(load)
               <option value="all">Tous les devis</option><option value="open">En cours</option><option value="signed">Signés</option>
             </select>
             <p v-if="!quotes?.length">Aucun devis pour cette sélection.</p>
-            <NuxtLink v-for="item in quotes" :key="item.source + item.id" :to="quoteLink(item)">
+            <component v-for="item in quotes" :key="item.source + item.id" class="detail-row"
+              :is="item.source === 'portal' ? NuxtLink : 'div'"
+              :to="item.source === 'portal' ? { query: { tab: 'quote', projectId: item.projectId, quoteId: item.id } } : undefined">
               <span><strong>{{ item.company || item.title }}</strong>{{ item.reference }} · {{ item.title }}<small>{{ salesDate(item.issuedOn) }}</small></span>
               <span><strong>{{ salesMoney(item.amountCents) }}</strong>{{ item.signedOn ? 'Signé' : 'En cours' }}</span>
-              <UIcon name="i-tabler-chevron-right" />
-            </NuxtLink>
+              <UIcon v-if="item.source === 'portal'" name="i-tabler-chevron-right" />
+            </component>
           </template>
         </section>
       </dialog>
@@ -184,13 +181,13 @@ html[data-portal-theme="light"] .sales-dashboard {
 dialog{margin:auto;padding:0;background:var(--portal-surface);color:var(--ink);border:1px solid var(--edge);border-radius:12px;width:min(560px,92vw);max-height:80dvh;box-shadow:var(--portal-shadow)}
 dialog::backdrop{background:#0b152a70}
 dialog section{padding:20px;display:grid;gap:12px}
-dialog header,dialog a{display:flex;align-items:center;justify-content:space-between;gap:12px}
+dialog header,dialog .detail-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 dialog header button{padding:5px 8px}
-dialog a{padding:12px 0 0;border-top:1px solid var(--edge);font-size:12px}
+dialog .detail-row{padding:12px 0 0;border-top:1px solid var(--edge);font-size:12px}
 dialog span{display:grid;gap:2px;overflow-wrap:anywhere}
 dialog span:nth-child(2){white-space:nowrap;margin-left:auto;text-align:right}
 dialog strong{color:var(--ink);font-weight:600;font-size:13px}
-dialog p,dialog a{color:var(--secondary)}
+dialog p,dialog .detail-row{color:var(--secondary)}
 dialog a:hover strong{text-decoration:underline}
 @container(max-width:800px){.sales-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 @container(max-width:530px){

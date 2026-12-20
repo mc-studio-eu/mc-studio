@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { NuxtLink } from '#components'
 import { portalDate } from '~/types/portal'
 import {
   studioCategories, studioClassifications, studioPriorities,
@@ -316,12 +317,13 @@ watch(linkedId, openLinkedOnboarding)
         <section class="studio-priorities" aria-labelledby="studio-priority-title">
           <h2 id="studio-priority-title">Priorités du jour</h2>
           <div v-if="cockpit.priorities.length" class="studio-priority-grid">
-            <NuxtLink v-for="item in cockpit.priorities" :key="`${item.category}:${item.id}`" :to="adminLink(item.link)" class="studio-priority">
+            <component v-for="item in cockpit.priorities" :key="`${item.category}:${item.id}`" class="studio-priority"
+              :is="item.link ? NuxtLink : 'div'" :to="item.link ? adminLink(item.link) : undefined">
               <span class="studio-category"><UIcon :name="categories[item.category].icon" /> {{ categories[item.category].label }}</span>
               <strong>{{ item.title }}</strong>
               <span class="studio-muted">{{ itemContext(item) }}</span>
-              <span class="studio-reason">{{ item.reason }} <UIcon name="i-tabler-arrow-up-right" /></span>
-            </NuxtLink>
+              <span class="studio-reason">{{ item.reason }} <UIcon v-if="item.link" name="i-tabler-arrow-up-right" /></span>
+            </component>
           </div>
           <p v-else class="studio-empty">Aucune priorité immédiate.</p>
         </section>
@@ -353,10 +355,10 @@ watch(linkedId, openLinkedOnboarding)
             <li v-for="item in visibleItems.slice(0, limit)" :key="`${item.category}:${item.id}`">
               <div class="studio-item-row">
                 <span class="studio-item-icon"><UIcon :name="categories[item.category].icon" /></span>
-                <NuxtLink class="studio-item-link" :to="adminLink(item.link)">
+                <component :is="item.link ? NuxtLink : 'div'" class="studio-item-link" :to="item.link ? adminLink(item.link) : undefined">
                   <strong>{{ item.title }}</strong>
                   <span>{{ itemContext(item) }} · {{ item.qualification?.classification ? classLabels[item.qualification.classification] : item.detail }}</span>
-                </NuxtLink>
+                </component>
                 <div class="studio-item-meta">
                   <strong v-if="item.snoozed && item.qualification?.snoozedUntil">Reprise le {{ portalDate(item.qualification.snoozedUntil) }}</strong>
                   <strong v-else-if="item.dueDate" :class="{ 'studio-overdue': item.dueDate < cockpit.today }">{{ portalDate(item.dueDate) }}</strong>
@@ -366,7 +368,7 @@ watch(linkedId, openLinkedOnboarding)
                 <button v-if="item.qualification" type="button" class="studio-button" :disabled="savingQualification" :aria-expanded="editedRequest?.id === item.id" @click="openQualification(item)">
                   {{ item.qualification.classification ? 'Modifier' : 'Qualifier' }}
                 </button>
-                <NuxtLink v-else class="studio-icon-link" :aria-label="`Ouvrir ${item.title}`" :to="adminLink(item.link)"><UIcon name="i-tabler-arrow-up-right" /></NuxtLink>
+                <NuxtLink v-else-if="item.link" class="studio-icon-link" :aria-label="`Ouvrir ${item.title}`" :to="adminLink(item.link)"><UIcon name="i-tabler-arrow-up-right" /></NuxtLink>
               </div>
               <form v-if="item.category === 'request' && editedRequest?.id === item.id" :ref="element => { qualifier = element as HTMLFormElement | undefined }" class="studio-qualification" @submit.prevent="saveQualification">
                 <div class="studio-fields">
@@ -554,7 +556,7 @@ watch(linkedId, openLinkedOnboarding)
   display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 17px; border: 1px solid var(--studio-border);
   border-radius: 9px; background: var(--portal-surface); color: var(--portal-text); text-decoration: none; overflow-wrap: anywhere;
 }
-.studio-priority:hover { border-color: var(--portal-accent-deep); }
+a.studio-priority:hover { border-color: var(--portal-accent-deep); }
 .studio-category { display: flex; align-items: center; gap: 6px; color: var(--portal-accent-text); font-size: 11px; }
 .studio-category .iconify { width: 16px; height: 16px; }
 .studio-priority strong { margin-top: 2px; font-size: 15px; font-weight: 620; }
@@ -578,7 +580,7 @@ watch(linkedId, openLinkedOnboarding)
 .studio-item-icon { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 7px; background: var(--portal-raised); color: var(--portal-muted); }
 .studio-item-icon .iconify { width: 18px; height: 18px; }
 .studio-item-link { display: grid; gap: 3px; color: var(--portal-text); text-decoration: none; overflow-wrap: anywhere; }
-.studio-item-link:hover > strong { text-decoration: underline; }
+a.studio-item-link:hover > strong, a:hover .studio-item-link > strong { text-decoration: underline; }
 .studio-item-link > strong { font-size: 13px; font-weight: 600; }
 .studio-item-link > span, .studio-item-meta { font-size: 11px; }
 .studio-item-meta { display: grid; gap: 3px; max-width: 180px; text-align: right; overflow-wrap: anywhere; }

@@ -21,7 +21,6 @@ const columns = computed(() => (Object.keys(salesStages) as SalesStage[]).map(ke
 })).filter(column => column.items.length))
 const selected = computed(() => rows.value.filter(row => selection.value.includes(row.id)))
 const allChecked = computed(() => !!rows.value.length && selected.value.length === rows.value.length)
-const link = (item: SalesOpportunity) => ({ query: { tab: 'commercial', opportunityId: item.id } })
 const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map(s => s.charAt(0).toUpperCase()).join('')
 const due = (day: string) => !day ? '—' : day === props.today ? 'Aujourd’hui' : salesDate(day)
 function reset() {
@@ -68,7 +67,6 @@ function download() {
     <div v-if="!rows.length" class="sales-empty">
       <p>{{ items.length ? 'Aucune opportunité ne correspond aux filtres.' : 'Aucune opportunité créée sur cette période.' }}</p>
       <button v-if="items.length" class="sales-control" @click="reset">Effacer les filtres</button>
-      <NuxtLink v-else class="sales-control" :to="{query: { tab: 'commercial', opportunityId: 'new' }}">Nouvelle opportunité</NuxtLink>
     </div>
     <template v-else-if="view === 'list'">
       <button v-if="selected.length" class="sales-control export" @click="download">
@@ -91,7 +89,7 @@ function download() {
         <tbody>
           <tr v-for="(item,index) in rows" :key="item.id">
             <td><input v-model="selection" type="checkbox" :value="item.id" :aria-label="'Sélectionner ' + item.title" /></td>
-            <td><NuxtLink :to="link(item)" :title="item.title">{{ item.company || item.title }}</NuxtLink></td>
+            <td><strong :title="item.title">{{ item.company || item.title }}</strong></td>
             <td><span class="contact"><span v-if="item.contact" class="avatar" :class="'tone-' + (index % 4)">{{ initials(item.contact) }}</span>{{ item.contact || '—' }}</span></td>
             <td>{{ item.source }}</td>
             <td class="amount">{{ salesMoney(item.amountCents) }}</td>
@@ -104,14 +102,14 @@ function download() {
     <div v-else class="board">
       <section v-for="column in columns" :key="column.key">
         <h3><span class="badge" :class="column.key">{{ salesStages[column.key] }}</span>{{ column.items.length }}</h3>
-        <NuxtLink v-for="item in column.items" :key="item.id" :to="link(item)" class="sales-card">
+        <div v-for="item in column.items" :key="item.id" class="sales-card">
           <strong>{{ item.company || item.title }}</strong>
           <span v-if="item.company">{{ item.title }}</span>
           <span>{{ item.contact }}</span>
           <strong>{{ salesMoney(item.amountCents) }}</strong>
           <span v-if="item.nextAction">{{ item.nextAction }}</span>
           <span v-if="item.nextActionDate" class="sales-muted">{{ due(item.nextActionDate) }}</span>
-        </NuxtLink>
+        </div>
       </section>
     </div>
   </article>
@@ -140,8 +138,7 @@ th button{color:inherit}
 th button .iconify{height:13px;width:13px}
 td{height:46px;border-bottom:1px solid color-mix(in srgb,var(--edge) 60%,transparent)}
 tr:last-child td{border-bottom:0}
-td a,.amount{font-weight:600}
-td a:hover{text-decoration:underline}
+td strong,.amount{font-weight:600}
 tbody tr:hover{background:var(--light-fill)}
 input[type=checkbox]{appearance:none;width:16px;height:16px;display:block;border-radius:4px;border:1px solid var(--edge);background:var(--portal-surface);box-shadow:0 1px 3px #0f172a08;cursor:pointer}
 input[type=checkbox]:is(:checked,:indeterminate){background:var(--active-bar);border-color:var(--active-bar);display:grid;place-items:center}
@@ -157,8 +154,7 @@ input[type=checkbox]:indeterminate:after{content:'';width:8px;height:2px;backgro
 .board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:10px;overflow-x:auto;padding-bottom:8px}
 .board section{background:var(--light-fill);border-radius:7px;padding:10px;min-width:0}
 .board h3{justify-content:space-between;font-size:12px}
-.board a{display:grid;gap:4px;margin-top:10px;padding:12px;overflow-wrap:anywhere}
-.board a:hover{border-color:var(--portal-subtle)}
+.board .sales-card{display:grid;gap:4px;margin-top:10px;padding:12px;overflow-wrap:anywhere}
 .board strong{font-weight:600}
 @container(max-width:930px){
   .filters{margin-left:0;flex:1}

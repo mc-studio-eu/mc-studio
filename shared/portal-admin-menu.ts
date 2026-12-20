@@ -1,7 +1,6 @@
 export const adminMenu = [
   { id: 'today', label: 'Aujourd’hui', icon: 'i-tabler-layout-dashboard' },
   { id: 'sales', label: 'Suivi commercial', icon: 'i-tabler-chart-bar' },
-  { id: 'commercial', label: 'CRM & finances', icon: 'i-tabler-briefcase' },
   { id: 'operations', label: 'Automatisations', icon: 'i-tabler-automation' },
   { id: 'clients', label: 'Clients', icon: 'i-tabler-users' },
   { id: 'growth', label: 'Croissance & performance', icon: 'i-tabler-chart-line' },

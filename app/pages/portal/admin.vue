@@ -503,7 +503,6 @@ onBeforeUnmount(() => {
 
           <PortalStudio v-if="section==='today' && !selected" :clients="clients" @project-created="loadClients" @invite="id => { const client = clients.find(client => client.id === id); if (client) startInvite(client) }" />
           <LazyPortalSales v-else-if="section==='sales' && !selected" />
-          <PortalCommercial v-else-if="section==='commercial' && !selected" @changed="loadClients" />
           <PortalOperations v-else-if="section==='operations' && !selected" />
           <PortalAccount v-else-if="section==='account' && !selected" :name="adminName" :email="adminEmail"/><PortalNotifications v-else-if="section==='notifications' && !selected" @open-project="openNotificationProject"/><PortalGrowth v-else-if="section==='growth' && !selected"/>
 

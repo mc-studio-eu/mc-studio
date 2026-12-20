@@ -90,7 +90,7 @@ export interface StudioItem {
   qualification?: StudioQualification
   snoozed: boolean
   reason: string
-  link: Record<string, string>
+  link: Record<string, string> | null
 }
 
 export interface StudioCockpit {
