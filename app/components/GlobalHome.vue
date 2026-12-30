@@ -9,7 +9,9 @@ const heroSecondaryCta = ref<HTMLElement | { $el: HTMLElement } | null>(null)
 const heroSecondaryCtaText = ref<HTMLElement | null>(null)
 
 useTextSlideAnimation(heroPrimaryCta, heroPrimaryCtaText)
-useTextSlideAnimation(heroSecondaryCta, heroSecondaryCtaText)
+if (props.city) {
+  useTextSlideAnimation(heroSecondaryCta, heroSecondaryCtaText)
+}
 
 let heroWordRotationTimer: ReturnType<typeof setInterval> | undefined
 
@@ -113,7 +115,7 @@ useSeoMeta({
               </span>
             </span>
           </NuxtLink>
-          <NuxtLink ref="heroSecondaryCta" class="global-home__hero-cta global-home__hero-cta--secondary" :to="localePath('/projects')">
+          <NuxtLink v-if="city" ref="heroSecondaryCta" class="global-home__hero-cta global-home__hero-cta--secondary" :to="localePath('/projects')">
             <span class="sr-only">{{ t('globalHome.hero.cta_secondary') }}</span>
             <span class="global-home__hero-cta-text-window" aria-hidden="true">
               <span ref="heroSecondaryCtaText" class="global-home__hero-cta-text-track">
@@ -171,7 +173,7 @@ useSeoMeta({
 .global-home__hero-word-placeholder, .global-home__hero-word { grid-area: 1 / 1; }
 .global-home__hero-word-placeholder { visibility: hidden; }
 .global-home__hero-word { display: block; }
-.global-home__hero-actions { --hero-cta-width: 225px; position: relative; display: grid; grid-template-columns: repeat(2,var(--hero-cta-width)); animation: home-copy-in 900ms .26s cubic-bezier(.22,1,.36,1) both; }
+.global-home__hero-actions { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 225px; animation: home-copy-in 900ms .26s cubic-bezier(.22,1,.36,1) both; }
 .global-home__hero-cta { box-sizing: border-box; display: inline-flex; inline-size: 100%; min-inline-size: 0; block-size: 44px; min-block-size: 44px; max-block-size: 44px; flex: none; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 16px; padding: 0 18px; font: 600 15px/1 Inter, sans-serif; white-space: nowrap; text-decoration: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 14px 34px rgba(0,0,0,.2); backdrop-filter: blur(18px); transition: background 220ms ease, color 220ms ease; }
 .global-home__hero-cta--primary { background: rgba(255,255,255,.94); color: #171717; }
 .global-home__hero-cta--secondary { block-size: 45px; min-block-size: 45px; max-block-size: 45px; background: rgba(20,20,20,.72); color: #fff; }
@@ -271,7 +273,7 @@ useSeoMeta({
   .global-home__hero-title-prefix { display: block; }
   .global-home__hero-title-spacer { display: none; }
   .global-home__hero-word-rotator { display: grid; width: 100%; margin-top: .12em; text-align: center; }
-  .global-home__hero-actions { --hero-cta-width: 250px; grid-template-columns: minmax(0,var(--hero-cta-width)); }
+  .global-home__hero-actions { grid-auto-flow: row; grid-template-columns: minmax(0,250px); }
   .global-home__hero-testimonial { top: calc(100% + 8px); }
   .global-home__hero-proof { flex-direction: column; gap: 12px; font-size: 13px; }
   .global-home__hero-reference-label { margin-bottom: 14px; }
