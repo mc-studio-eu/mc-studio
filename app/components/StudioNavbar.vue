@@ -2,6 +2,7 @@
 const props = withDefaults(defineProps<{
   tone?: 'dark' | 'light'
   overlay?: boolean
+  hideLinks?: boolean
   universe?: 'studio' | 'business' | 'creator'
 }>(), {
   tone: 'dark',
@@ -85,7 +86,7 @@ onUnmounted(() => {
     </NuxtLink>
 
     <div class="hidden items-center gap-6 lg:flex">
-      <nav class="flex items-center gap-7" aria-label="Main navigation">
+      <nav v-if="!props.hideLinks" class="flex items-center gap-7" aria-label="Main navigation">
         <NuxtLink
           v-for="item in navItems"
           :key="item.path"
@@ -148,7 +149,7 @@ onUnmounted(() => {
         </div>
 
         <div class="flex flex-1 flex-col justify-between px-5 pb-7 pt-10">
-          <nav class="flex flex-col items-start" aria-label="Mobile navigation">
+          <nav v-if="!props.hideLinks" class="flex flex-col items-start" aria-label="Mobile navigation">
             <NuxtLink
               v-for="item in navItems"
               :key="item.path"

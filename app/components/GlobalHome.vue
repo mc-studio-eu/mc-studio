@@ -67,7 +67,7 @@ useSeoMeta({
 
 <template>
   <main class="global-home min-h-screen bg-[#0f0f0f] text-white">
-    <StudioNavbar tone="dark" />
+    <StudioNavbar tone="dark" :hide-links="!city" />
 
     <section
       class="global-home__hero relative flex min-h-[calc(100svh-88px)] w-full flex-col items-center overflow-hidden px-5 pb-5 pt-[clamp(44px,7svh,80px)] text-center sm:px-8 sm:pb-7"
